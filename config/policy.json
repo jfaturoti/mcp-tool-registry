@@ -1,0 +1,8 @@
+{
+  "trusted_publishers": ["io.github.jfaturoti", "com.example-itsm"],
+  "team_approvers": {
+    "data-platform": ["rchen", "alee"],
+    "service-desk": ["jsmith"]
+  },
+  "security": ["kdavis", "tnguyen"]
+}

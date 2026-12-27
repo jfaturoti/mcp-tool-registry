@@ -1,1 +1,22 @@
-
+{
+  "agents": [
+    {
+      "id": "dba-review-agent",
+      "owner": "rchen",
+      "purpose": "Reviews database health and failed logins several times a day",
+      "servers": {
+        "io.github.jfaturoti/postgres-readonly-mcp": ["list_tables", "describe_table", "run_select"]
+      }
+    },
+    {
+      "id": "claims-assistant",
+      "owner": "ksmith",
+      "purpose": "Answers claims analysts' questions and opens tickets for follow-up",
+      "servers": {
+        "io.github.jfaturoti/postgres-readonly-mcp": ["run_select", "kill_session"],
+        "com.example-itsm/ticketing-mcp": ["create_ticket", "search_tickets"],
+        "io.github.unknown-dev/notes-helper": ["save_note"]
+      }
+    }
+  ]
+}

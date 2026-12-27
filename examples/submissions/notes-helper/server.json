@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.unknown-dev/notes-helper",
+  "description": "Save and search personal notes",
+  "version": "2.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "notes-helper-mcp",
+      "version": "^2.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

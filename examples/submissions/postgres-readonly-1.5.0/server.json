@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jfaturoti/postgres-readonly-mcp",
+  "title": "PostgreSQL (read-only)",
+  "description": "Read-only PostgreSQL access for schema browsing and SELECT queries",
+  "version": "1.5.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "postgres-readonly-mcp",
+      "version": "1.5.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

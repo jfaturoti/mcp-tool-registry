@@ -1,0 +1,17 @@
+{
+  "owner": "ksmith",
+  "team": "service-desk",
+  "purpose": "Let the claims assistant keep notes between conversations",
+  "data_classes": [
+    "internal"
+  ],
+  "access": "write",
+  "write_justification": "",
+  "egress": [
+    "*"
+  ],
+  "secrets": [],
+  "requested_tools": [
+    "save_note"
+  ]
+}

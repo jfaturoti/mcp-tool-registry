@@ -1,0 +1,21 @@
+{
+  "owner": "jsmith",
+  "team": "service-desk",
+  "purpose": "Let agents open follow-up tickets for analysts and look up existing tickets",
+  "data_classes": [
+    "internal",
+    "pii"
+  ],
+  "access": "write",
+  "write_justification": "Agents open tickets on behalf of analysts; they cannot close or reassign them",
+  "egress": [
+    "mcp.example-itsm.test"
+  ],
+  "secrets": [
+    "ITSM_TOKEN"
+  ],
+  "requested_tools": [
+    "create_ticket",
+    "search_tickets"
+  ]
+}

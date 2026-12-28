@@ -1,0 +1,30 @@
+{
+  "servers": {
+    "postgres": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "postgres-readonly-mcp==1.4.2"
+      ]
+    },
+    "postgres-old": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "postgres-readonly-mcp==1.3.0"
+      ]
+    },
+    "notes": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "notes-helper-mcp"
+      ]
+    },
+    "tickets": {
+      "type": "http",
+      "url": "https://mcp.example-itsm.test/mcp"
+    }
+  }
+}

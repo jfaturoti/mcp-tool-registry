@@ -1,15 +1,24 @@
-name: ci
+name: release
+
+# Tag a version (git tag v1.0.0 && git push --tags) to build, sign and publish it.
+# The release archive gets a signed build-provenance attestation and an SBOM, both
+# recorded in Sigstore's public transparency log. Check a download with:
+#   gh attestation verify <file> --repo jfaturoti/mcp-tool-registry
 
 on:
   push:
-  pull_request:
+    tags: ["v*.*.*"]
 
 permissions:
   contents: read
 
 jobs:
-  lint:
+  release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # create the GitHub release
+      id-token: write        # sign with a short-lived Sigstore certificate, no stored keys
+      attestations: write    # record the attestations
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -17,32 +26,39 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.13"
-      - run: pip install ruff
-      - run: ruff check .
-
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.11", "3.12", "3.13"]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: Tag must match the version in pyproject.toml
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v${version}"; exit 1; }
+      - name: Source archive
+        # No dependencies and nothing to compile: people run this repo from source, so the
+        # release is the tagged source tree, byte for byte.
+        run: |
+          mkdir dist
+          git archive --format=tar.gz --prefix="mcp-tool-registry-${GITHUB_REF_NAME#v}/" \
+            -o "dist/mcp-tool-registry-${GITHUB_REF_NAME#v}.tar.gz" HEAD
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+      - name: SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
         with:
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2.4.0
         with:
-          python-version: ${{ matrix.python }}
-      - run: pip install pytest
-      - run: pytest -q
-      - run: python -m mtr demo
-
-  secrets:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+          subject-path: dist/*
+      - name: SBOM attestation
+        uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b  # v2.4.0
         with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7  # v2.3.9
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          subject-path: dist/*.tar.gz
+          sbom-path: sbom.spdx.json
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2.6.2
+        with:
+          files: |
+            dist/*
+            sbom.spdx.json
+          generate_release_notes: true

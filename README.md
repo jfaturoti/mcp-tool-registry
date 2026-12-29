@@ -19,6 +19,10 @@ and who approved that. This repo is that layer: identity governance applied to a
                                                            expiry 180/365 days   drift scan of client configs
 ```
 
+The PostgreSQL server in the examples has a real implementation at
+[postgres-readonly-mcp](https://github.com/jfaturoti/postgres-readonly-mcp), and its own
+`server.json`, `governance.json` and `tools.json` pass this registry's checks.
+
 ## What it checks
 
 | Check | Blocks or flags |
@@ -140,3 +144,15 @@ to anything, which is why the drift scan exists. Planned:
 
 This is a public project that builds on my MCP labs and on the least-privilege setup of an AI agent I run at work.
 All names, servers and data here are made up.
+
+## Releases and supply chain
+
+* Every GitHub Action in CI is pinned to a full commit hash, and Dependabot proposes updates
+  weekly.
+* Tagging a version (`git tag v0.1.0 && git push --tags`) publishes the tagged source as a
+  release with SHA-256 checksums, an SPDX SBOM, and build-provenance and SBOM attestations
+  signed through Sigstore, with no long-lived signing keys. Check a download with:
+
+  ```bash
+  gh attestation verify mcp-tool-registry-0.1.0.tar.gz --repo jfaturoti/mcp-tool-registry
+  ```
